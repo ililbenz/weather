@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d8c">
+<title>מזג האוויר של יולי</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#2f5d8c; --sky-bottom:#6f9cc4;
+    --card:rgba(255,255,255,.16); --card-border:rgba(255,255,255,.2);
+    --text:#fff; --muted:rgba(255,255,255,.75);
+    --rain:#7fd0ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#1b2633}
+  body{font-family:"Rubik",Arial,sans-serif;color:var(--text);display:flex;justify-content:center;min-height:100vh}
+  .app{width:100%;max-width:430px;min-height:100vh;padding:22px 16px 40px;transition:background .6s;
+       background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bottom) 100%)}
+  /* בלי backdrop-filter – כבד מדי לטלפונים ישנים */
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:14px 16px;margin-top:14px}
+  .card-title{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--muted);
+              padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:12px}
+  .card-title svg{width:16px;height:16px;flex-shrink:0}
+
+  .hero{text-align:center}
+  .hello{font-size:30px;font-weight:700;line-height:1.5}
+  .place{font-size:17px;color:var(--muted);margin-top:2px}
+  .hero-icon{width:120px;height:120px;margin:4px auto -6px}
+  .hero-icon svg{width:100%;height:100%}
+  .temp{font-size:96px;font-weight:300;line-height:1;letter-spacing:-2px;margin-inline-start:24px}
+  .cond{font-size:24px;font-weight:500;margin-top:6px;line-height:1.5}
+  .hilo{font-size:20px;color:var(--muted);margin-top:2px;direction:ltr}
+  .hilo b{font-weight:500;color:#fff}
+  .speak{margin-top:14px;display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;
+         background:rgba(255,255,255,.25);color:#fff;font:500 18px "Rubik",Arial,sans-serif;padding:10px 20px;border-radius:999px}
+  .speak svg{width:22px;height:22px}
+  .speak[hidden]{display:none}
+
+  .answer{display:flex;align-items:center;gap:14px}
+  .answer .big-icon{width:64px;height:64px;flex-shrink:0}
+  .answer .big-icon svg{width:100%;height:100%}
+  .answer h2{font-size:22px;font-weight:700;line-height:1.5}
+  .answer p{font-size:16px;color:var(--muted);margin-top:2px;line-height:1.5}
+
+  .chart{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:6px}
+  .bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .bar-pct{font-size:11px;font-weight:500;margin-bottom:3px}
+  .bar{width:100%;border-radius:6px 6px 3px 3px;min-height:3px}
+  .bar-hour{font-size:10px;color:var(--muted);margin-top:5px}
+  .bar-col.now .bar-hour{color:#1f3b5c;background:#fff;font-weight:700;border-radius:6px;padding:0 3px}
+
+  .hours{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .hours::-webkit-scrollbar{display:none}
+  .hour{min-width:58px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;border-radius:14px}
+  .hour.now{background:rgba(255,255,255,.2)}
+  .hour .h{font-size:14px;font-weight:500}
+  .hour svg.ic{width:34px;height:34px}
+  .hour .t{font-size:19px;font-weight:500}
+  .r{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--rain);direction:ltr}
+  .r svg{width:12px;height:12px}
+  .hour .r.zero{color:rgba(255,255,255,.35);font-weight:400}
+
+  .wear{display:flex;justify-content:space-around;text-align:center}
+  .wear div{font-size:15px;line-height:1.4;flex:1;padding:0 2px}
+  .wear svg{display:block;width:52px;height:52px;margin:0 auto 4px}
+
+  .day{display:grid;grid-template-columns:58px 32px 54px 28px 1fr 28px;align-items:center;gap:6px;padding:9px 0;
+       border-top:1px solid rgba(255,255,255,.12)}
+  .card-title + .day{border-top:none}
+  .day .n{font-size:17px;font-weight:500;line-height:1.5}
+  .day svg.ic{width:30px;height:30px}
+  .day .r.zero{visibility:hidden}
+  .day .lo{color:var(--muted);font-size:17px;text-align:center}
+  .day .hi{font-size:17px;font-weight:500;text-align:center}
+  .range{height:6px;border-radius:3px;background:rgba(0,0,0,.18);position:relative}
+  .range i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#ffb347,#7fd4ff)}
+
+  footer{text-align:center;font-size:12px;color:var(--muted);margin-top:18px;line-height:1.6}
+  .status{text-align:center;padding:120px 20px;font-size:22px;line-height:1.6}
+</style>
+</head>
+<body>
+<main class="app" id="app"><div class="status">רֶגַע, בּוֹדְקִים אֶת מֶזֶג הָאֲוִיר…</div></main>
+
+<script>
+"use strict";
+/* ======== הגדרות ======== */
+var NAME = "יוּלִי";
+var PLACE = "רָמַת חֵן, רָמַת גַּן";
+var LAT = 32.0835, LON = 34.8155;
+var API = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+  "&current=temperature_2m,weather_code,is_day" +
+  "&hourly=temperature_2m,precipitation_probability,weather_code,is_day" +
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+  "&timezone=Asia%2FJerusalem&forecast_days=7";
+var CACHE_KEY = "yuli-weather-v1";
+var STALE_MS = 20 * 60 * 1000;
+
+/* ======== אייקונים ======== */
+function rays(cx, cy, r1, r2) {
+  var s = "";
+  for (var i = 0; i < 8; i++) {
+    var a = i * Math.PI / 4;
+    s += '<line x1="' + (cx + Math.cos(a) * r1) + '" y1="' + (cy + Math.sin(a) * r1) +
+         '" x2="' + (cx + Math.cos(a) * r2) + '" y2="' + (cy + Math.sin(a) * r2) + '"/>';
+  }
+  return s;
+}
+function cloud(dx, dy, fill) {
+  return '<g fill="' + (fill || "#fff") + '" transform="translate(' + (dx || 0) + ' ' + (dy || 0) + ')">' +
+    '<circle cx="24" cy="38" r="10"/><circle cx="36" cy="31" r="13"/><circle cx="47" cy="39" r="9"/>' +
+    '<rect x="14" y="38" width="42" height="10" rx="5"/></g>';
+}
+var SUN = '<g stroke="#ffd23f" stroke-width="4" stroke-linecap="round">' + rays(32, 32, 17, 25) + '</g><circle cx="32" cy="32" r="12" fill="#ffd23f"/>';
+var MOON = '<path d="M40 12a20 20 0 1 0 14 30A17 17 0 0 1 40 12z" fill="#f4f1d0"/>';
+var DROPS = '<g stroke="#7fd0ff" stroke-width="4" stroke-linecap="round"><line x1="22" y1="46" x2="19" y2="54"/><line x1="33" y1="46" x2="30" y2="56"/><line x1="44" y1="46" x2="41" y2="54"/></g>';
+var ICONS = {
+  sun: SUN,
+  moon: MOON,
+  partly: '<g stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round">' + rays(26, 24, 13, 19) + '</g><circle cx="26" cy="24" r="9" fill="#ffd23f"/>' + cloud(4, 6),
+  partlyNight: '<path d="M30 8a14 14 0 1 0 10 21A12 12 0 0 1 30 8z" fill="#f4f1d0"/>' + cloud(4, 6),
+  cloud: cloud(-4, -2, "#dfe8f2") + cloud(2, 4),
+  rain: cloud(0, -8, "#e8eef5") + DROPS,
+  storm: cloud(0, -8, "#cfd8e3") + '<path d="M34 40 26 52h7l-3 10 10-14h-7l3-8z" fill="#ffd23f"/>'
+};
+function icon(name) { return '<svg class="ic" viewBox="0 0 64 64">' + ICONS[name] + '</svg>'; }
+
+var DROP = '<svg viewBox="0 0 24 24"><path d="M12 2s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13z" fill="currentColor"/></svg>';
+var SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+var CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+var HANGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 7a2 2 0 1 1 2-2M12 7v2L3 16a1 1 0 0 0 1 2h16a1 1 0 0 0 1-2l-9-7"/></svg>';
+
+/* בגדים – ציורים משלנו במקום אימוג׳י, כדי שייראו טוב גם באנדרואיד ישן */
+var WEAR = {
+  coat: '<svg viewBox="0 0 64 64"><path d="M22 8 12 12 6 50l8 1 4-27v34h28V24l4 27 8-1-6-38-10-4-10 10z" fill="#e0a85c"/><path d="M32 18v40" stroke="#9c6b2e" stroke-width="2"/><g fill="#9c6b2e"><circle cx="36" cy="28" r="2"/><circle cx="36" cy="38" r="2"/><circle cx="36" cy="48" r="2"/></g></svg>',
+  jacket: '<svg viewBox="0 0 64 64"><path d="M22 8 12 12 6 46l8 1 4-23v30h28V24l4 23 8-1-6-34-10-4-10 10z" fill="#5fb38a"/><path d="M32 18v36" stroke="#2f7a55" stroke-width="2.5"/></svg>',
+  tshirt: '<svg viewBox="0 0 64 64"><path d="M22 10 8 18l5 10 6-3v31h26V25l6 3 5-10-14-8c-2 5-6 7-10 7s-8-2-10-7z" fill="#ff8a65"/></svg>',
+  pants: '<svg viewBox="0 0 64 64"><path d="M16 8h32l2 50H36L32 24l-4 34H14z" fill="#4a7fd0"/><path d="M16 14h32" stroke="#335d9e" stroke-width="2"/></svg>',
+  shorts: '<svg viewBox="0 0 64 64"><path d="M16 16h32l3 26H36l-4-14-4 14H13z" fill="#4a7fd0"/><path d="M16 21h32" stroke="#335d9e" stroke-width="2"/></svg>',
+  umbrella: '<svg viewBox="0 0 64 64"><path d="M6 30a26 22 0 0 1 52 0c-4-3-8-3-13 0-4-3-9-3-13 0-4-3-9-3-13 0-5-3-9-3-13 0z" fill="#ff5a7a"/><path d="M32 30v20a5 5 0 0 1-10 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#7fd0ff"><path d="M50 40s-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z"/><path d="M12 42s-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z"/></g></svg>',
+  cap: '<svg viewBox="0 0 64 64"><path d="M10 40a22 22 0 0 1 44 0z" fill="#ff5a7a"/><path d="M30 38h26a4 4 0 0 1 0 8H30z" fill="#d63e60"/><circle cx="32" cy="18" r="3" fill="#d63e60"/></svg>',
+  glasses: '<svg viewBox="0 0 64 64"><g fill="#2b2b3a"><rect x="6" y="24" width="22" height="16" rx="7"/><rect x="36" y="24" width="22" height="16" rx="7"/></g><path d="M28 30q4-4 8 0" stroke="#2b2b3a" stroke-width="3" fill="none"/></svg>'
+};
+
+/* ======== טקסטים (מנוקדים, כדי שיולי תוכל לקרוא) ======== */
+function weatherInfo(code, isDay) {
+  // קודי WMO של Open-Meteo
+  if (code === 0 || code === 1) return { icon: isDay ? "sun" : "moon", name: "בָּהִיר", plain: "בהיר" };
+  if (code === 2) return { icon: isDay ? "partly" : "partlyNight", name: "מְעֻנָּן חֶלְקִית", plain: "מעונן חלקית" };
+  if (code === 3) return { icon: "cloud", name: "מְעֻנָּן", plain: "מעונן" };
+  if (code === 45 || code === 48) return { icon: "cloud", name: "עֲרָפֶל", plain: "ערפל" };
+  if (code >= 51 && code <= 57) return { icon: "rain", name: "טִפְטוּף", plain: "טפטוף" };
+  if (code === 65 || code === 67 || code === 82) return { icon: "rain", name: "גֶּשֶׁם חָזָק", plain: "גשם חזק" };
+  if (code >= 61 && code <= 67) return { icon: "rain", name: "גֶּשֶׁם", plain: "גשם" };
+  if (code >= 71 && code <= 77) return { icon: "rain", name: "שֶׁלֶג", plain: "שלג" };
+  if (code >= 80 && code <= 86) return { icon: "rain", name: "מִמְטָרִים", plain: "ממטרים" };
+  if (code >= 95) return { icon: "storm", name: "סוּפַת רְעָמִים", plain: "סופת רעמים" };
+  return { icon: "cloud", name: "מְעֻנָּן", plain: "מעונן" };
+}
+function greeting(h) {
+  if (h >= 5 && h < 12) return ["בּוֹקֶר טוֹב", "בוקר טוב"];
+  if (h >= 12 && h < 17) return ["צָהֳרַיִם טוֹבִים", "צהריים טובים"];
+  if (h >= 17 && h < 21) return ["עֶרֶב טוֹב", "ערב טוב"];
+  return ["לַיְלָה טוֹב", "לילה טוב"];
+}
+function partOfDay(h, tomorrow) {
+  var p;
+  if (h >= 5 && h < 12) p = ["בַּבֹּקֶר", "בבוקר"];
+  else if (h >= 12 && h < 15) p = ["בַּצָּהֳרַיִם", "בצהריים"];
+  else if (h >= 15 && h < 18) p = ["אַחַר הַצָּהֳרַיִם", "אחר הצהריים"];
+  else if (h >= 18 && h < 22) p = ["בָּעֶרֶב", "בערב"];
+  else p = ["בַּלַּיְלָה", "בלילה"];
+  if (tomorrow && h >= 5) p = ["מָחָר " + p[0], "מחר " + p[1]];
+  return p;
+}
+var DAY_NAMES = ["רִאשׁוֹן", "שֵׁנִי", "שְׁלִישִׁי", "רְבִיעִי", "חֲמִישִׁי", "שִׁשִּׁי", "שַׁבָּת"];
+
+/* ======== עיבוד הנתונים ======== */
+function hourOf(iso) { return parseInt(iso.substr(11, 2), 10); }
+function dateOf(iso) { return iso.substr(0, 10); }
+
+function build(json) {
+  var c = json.current, H = json.hourly, D = json.daily;
+  var nowKey = c.time.substr(0, 13) + ":00";
+  var start = Math.max(0, H.time.indexOf(nowKey));
+  var today = dateOf(c.time);
+  var hours = [];
+  for (var i = start; i < Math.min(start + 24, H.time.length); i++) {
+    hours.push({ h: hourOf(H.time[i]), t: Math.round(H.temperature_2m[i]), p: H.precipitation_probability[i] || 0,
+      info: weatherInfo(H.weather_code[i], H.is_day[i]), tomorrow: dateOf(H.time[i]) !== today });
+  }
+  var days = D.time.map(function (t, i) {
+    var dt = new Date(t + "T12:00:00");
+    return { name: i === 0 ? "הַיּוֹם" : i === 1 ? "מָחָר" : DAY_NAMES[dt.getDay()],
+      info: weatherInfo(D.weather_code[i], 1), p: D.precipitation_probability_max[i] || 0,
+      lo: Math.round(D.temperature_2m_min[i]), hi: Math.round(D.temperature_2m_max[i]) };
+  });
+  if (hours.length) hours[0].info = weatherInfo(c.weather_code, c.is_day); // "עכשיו" לפי המצב הנוכחי
+  // גשם ב-16 השעות הקרובות
+  var next = hours.slice(0, 16), peak = next[0];
+  next.forEach(function (x) { if (x.p > peak.p) peak = x; });
+  // טמפרטורה מקסימלית ב-12 השעות הקרובות (בשביל "מה ללבוש")
+  var warm = Math.max.apply(null, hours.slice(0, 12).map(function (x) { return x.t; }));
+  var cool = Math.min.apply(null, hours.slice(0, 12).map(function (x) { return x.t; }));
+  return { now: { h: hourOf(c.time), t: Math.round(c.temperature_2m), info: weatherInfo(c.weather_code, c.is_day), isDay: c.is_day },
+           hours: hours, chart: next, days: days, peak: peak, warm: warm, cool: cool, fetched: json._fetched };
+}
+
+function rainAnswer(m) {
+  var pk = m.peak, when = partOfDay(pk.h, pk.tomorrow);
+  var hh = (pk.h < 10 ? "0" : "") + pk.h + ":00";
+  if (pk.p >= 50) return { icon: WEAR.umbrella,
+    title: when[0] + " יֵרֵד גֶּשֶׁם", sub: "קְחִי מִטְרִיָּה! הֲכִי גָּשׁוּם בְּ־" + hh + " · " + pk.p + "%",
+    say: when[1] + " ירד גשם. הכי גשום בשעה " + pk.h + ", " + pk.p + " אחוז. קחי מטרייה!" };
+  if (pk.p >= 25) return { icon: '<svg viewBox="0 0 64 64">' + ICONS.cloud + '</svg>',
+    title: when[0] + " אוּלַי יֵרֵד קְצָת גֶּשֶׁם", sub: "הֲכִי הַרְבֵּה בְּ־" + hh + " · " + pk.p + "%",
+    say: when[1] + " אולי ירד קצת גשם, " + pk.p + " אחוז." };
+  return { icon: '<svg viewBox="0 0 64 64">' + (m.now.isDay ? SUN : MOON) + '</svg>',
+    title: "בַּשָּׁעוֹת הַקְּרוֹבוֹת לֹא יֵרֵד גֶּשֶׁם", sub: "אֶפְשָׁר לְהַשְׁאִיר אֶת הַמִּטְרִיָּה בַּבַּיִת",
+    say: "בשעות הקרובות לא ירד גשם." };
+}
+
+function wearList(m) {
+  var w = m.warm, list = [];
+  if (w <= 15) list.push([WEAR.coat, "מְעִיל"]);
+  else if (w <= 21) list.push([WEAR.jacket, "מְעִיל קַל"]);
+  else {
+    list.push([WEAR.tshirt, "חֻלְצָה קְצָרָה"]);
+    // בוקר/ערב קרירים ביום חם – מעיל קל בתיק
+    if (m.cool <= 16) list.push([WEAR.jacket, m.now.h < 12 ? "מְעִיל קַל לַבֹּקֶר" : "מְעִיל קַל לָעֶרֶב"]);
+  }
+  list.push(w <= 22 ? [WEAR.pants, "מִכְנָסַיִם אֲרֻכִּים"] : [WEAR.shorts, "מִכְנָסַיִם קְצָרִים"]);
+  if (m.peak.p >= 40) list.push([WEAR.umbrella, "מִטְרִיָּה"]);
+  else if (w >= 24) list.push([WEAR.cap, "כּוֹבַע"]);
+  else if (m.now.isDay && m.peak.p < 20) list.push([WEAR.glasses, "מִשְׁקְפֵי שֶׁמֶשׁ"]);
+  return list;
+}
+
+function setSky(m) {
+  var s = document.documentElement.style, ic = m.now.info.icon;
+  var sky = !m.now.isDay ? ["#0f2238", "#2c4a6e"]
+          : (ic === "rain" || ic === "storm") ? ["#3d5269", "#7b8fa3"]
+          : ic === "cloud" ? ["#4f6f8f", "#8fa9c2"]
+          : ["#2d73c4", "#74b4ee"];
+  s.setProperty("--sky-top", sky[0]); s.setProperty("--sky-bottom", sky[1]);
+  document.querySelector('meta[name=theme-color]').setAttribute("content", sky[0]);
+}
+
+var rainColor = function (p) {
+  return "rgba(" + Math.round(150 - 110 * p / 100) + "," + Math.round(210 - 70 * p / 100) + ",255," + (0.35 + 0.65 * p / 100) + ")";
+};
+
+/* ======== ציור המסך ======== */
+var model = null;
+function render(m) {
+  model = m;
+  setSky(m);
+  var g = greeting(m.now.h), ans = rainAnswer(m), today = m.days[0];
+  var tMin = Math.min.apply(null, m.days.map(function (d) { return d.lo; }));
+  var tMax = Math.max.apply(null, m.days.map(function (d) { return d.hi; }));
+  var span = Math.max(1, tMax - tMin);
+  var dateStr = new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  var upd = new Date(m.fetched);
+  var updStr = (upd.getHours() < 10 ? "0" : "") + upd.getHours() + ":" + (upd.getMinutes() < 10 ? "0" : "") + upd.getMinutes();
+
+  document.getElementById("app").innerHTML =
+    '<section class="hero">' +
+      '<div class="hello">' + g[0] + ', ' + NAME + '!</div>' +
+      '<div class="place">' + PLACE + ' · ' + dateStr + '</div>' +
+      '<div class="hero-icon">' + icon(m.now.info.icon) + '</div>' +
+      '<div class="temp">' + m.now.t + '°</div>' +
+      '<div class="cond">' + m.now.info.name + '</div>' +
+      '<div class="hilo">↓ ' + today.lo + '°  ·  ↑ <b>' + today.hi + '°</b></div>' +
+      '<button class="speak" id="speak" hidden>' + SPEAKER + ' לִשְׁמֹעַ</button>' +
+    '</section>' +
+
+    '<section class="card"><div class="answer">' +
+      '<div class="big-icon">' + ans.icon + '</div>' +
+      '<div><h2>' + ans.title + '</h2><p>' + ans.sub + '</p></div>' +
+    '</div></section>' +
+
+    '<section class="card"><div class="card-title" style="color:var(--rain)">' + DROP + ' סִכּוּי לְגֶשֶׁם לְפִי שָׁעָה (%)</div>' +
+      '<div class="chart">' + m.chart.map(function (x, i) {
+        return '<div class="bar-col' + (i === 0 ? " now" : "") + '">' +
+          '<div class="bar-pct">' + (x.p ? x.p : "") + '</div>' +
+          '<div class="bar" style="height:' + Math.max(x.p * 0.82, 2) + '%;background:' + rainColor(x.p) + '"></div>' +
+          '<div class="bar-hour">' + x.h + '</div></div>';
+      }).join("") + '</div></section>' +
+
+    '<section class="card"><div class="card-title">' + CLOCK + ' שָׁעָה אַחֲרֵי שָׁעָה</div>' +
+      '<div class="hours">' + m.hours.map(function (x, i) {
+        return '<div class="hour' + (i === 0 ? " now" : "") + '">' +
+          '<div class="h">' + (i === 0 ? "עַכְשָׁו" : x.h + ":00") + '</div>' + icon(x.info.icon) +
+          '<div class="t">' + x.t + '°</div>' +
+          '<div class="r' + (x.p ? "" : " zero") + '">' + DROP + x.p + '%</div></div>';
+      }).join("") + '</div></section>' +
+
+    '<section class="card"><div class="card-title">' + HANGER + ' מָה לִלְבֹּשׁ?</div>' +
+      '<div class="wear">' + wearList(m).map(function (w) { return '<div>' + w[0] + w[1] + '</div>'; }).join("") + '</div></section>' +
+
+    '<section class="card"><div class="card-title">' + CAL + ' הַיָּמִים הַקְּרוֹבִים</div>' +
+      m.days.map(function (d) {
+        return '<div class="day"><div class="n">' + d.name + '</div>' + icon(d.info.icon) +
+          '<div class="r' + (d.p >= 10 ? "" : " zero") + '">' + DROP + d.p + '%</div>' +
+          '<div class="lo">' + d.lo + '°</div>' +
+          '<div class="range"><i style="right:' + ((d.lo - tMin) / span * 100) + '%;left:' + (100 - (d.hi - tMin) / span * 100) + '%"></i></div>' +
+          '<div class="hi">' + d.hi + '°</div></div>';
+      }).join("") + '</section>' +
+
+    '<footer>עודכן ב־' + updStr + ' · נתונים: <bdi>Open-Meteo</bdi></footer>';
+
+  setupSpeech();
+}
+
+/* ======== הקראה – רק אם יש בטלפון קול עברי ======== */
+function hebrewVoice() {
+  if (!window.speechSynthesis) return null;
+  var v = speechSynthesis.getVoices().filter(function (x) { return /^(he|iw)/i.test(x.lang); });
+  return v[0] || null;
+}
+function setupSpeech() {
+  var btn = document.getElementById("speak");
+  if (!btn) return;
+  var show = function () { if (hebrewVoice()) btn.hidden = false; };
+  show();
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = show;
+  btn.onclick = function () {
+    var m = model, g = greeting(m.now.h), ans = rainAnswer(m);
+    var text = g[1] + " יולי! עכשיו ברמת חן " + m.now.t + " מעלות, " + m.now.info.plain + ". " +
+      "היום יהיה עד " + m.days[0].hi + " מעלות. " + ans.say;
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "he-IL"; u.rate = 0.9; u.voice = hebrewVoice();
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  };
+}
+
+/* ======== טעינה ושמירה ======== */
+function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { return null; } }
+function writeCache(j) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(j)); } catch (e) {} }
+
+function load() {
+  var cached = readCache();
+  if (cached) render(build(cached));
+  if (cached && Date.now() - cached._fetched < STALE_MS) return;
+  fetch(API).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (j) { j._fetched = Date.now(); writeCache(j); render(build(j)); })
+    .catch(function () {
+      if (!cached) document.getElementById("app").innerHTML =
+        '<div class="status">אוֹי, אֵין חִבּוּר לָאִינְטֶרְנֶט 🙁<br><small>נַסּוּ שׁוּב עוֹד רֶגַע</small></div>';
+    });
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+load();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+</script>
+</body>
+</html>
